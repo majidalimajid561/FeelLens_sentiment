@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeelLens | Detect the emotion in your words</title>
+  <meta name="description" content="Type a sentence and our deep learning model detects the emotion behind it: joy, sadness, love, anger, fear or surprise." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-emotion="neutral">
+
+  <!-- Animated background -->
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb--1"></span>
+    <span class="orb orb--2"></span>
+    <span class="orb orb--3"></span>
+    <span class="grain"></span>
+  </div>
+  <div class="emoji-rain" id="emojiRain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#" id="brandLink" aria-label="FeelLens home">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+      </span>
+      <span class="brand-name">Feel<span>Lens</span></span>
+    </a>
+    <span class="tag">Deep learning · BiGRU</span>
+  </header>
+
+  <main>
+    <!-- ============ VIEW 1: INPUT ============ -->
+    <section class="view is-active" id="viewInput" aria-labelledby="heroTitle">
+      <div class="hero">
+        <span class="badge"><i></i> Emotion detection AI</span>
+        <h1 id="heroTitle">What emotion is hiding<br /><em>in your words?</em></h1>
+        <p class="hero-sub">Write a sentence or two. Our deep learning model reads it and tells you whether it sounds like joy, sadness, love, anger, fear or surprise.</p>
+      </div>
+
+      <form class="composer card" id="emotionForm" novalidate>
+        <label for="textInput" class="sr-only">Your text</label>
+        <textarea id="textInput" maxlength="500" rows="5" placeholder="Type how you feel, or paste any sentence…&#10;e.g. “I can't believe I finally got the job!”" spellcheck="true"></textarea>
+
+        <div class="composer-foot">
+          <span class="hint">English text works best · about the first 50 words are analysed</span>
+          <span class="counter"><b id="charCount">0</b>/500</span>
+        </div>
+
+        <p class="input-error" id="inputError" role="alert" hidden></p>
+
+        <div class="chips-wrap">
+          <span class="chips-label">Try an example</span>
+          <div class="chips">
+            <button type="button" class="chip" data-text="I can't believe I finally got the job, I'm so happy today!">🎉 Good news</button>
+            <button type="button" class="chip" data-text="I miss her so much and nothing feels the same anymore.">💔 Missing someone</button>
+            <button type="button" class="chip" data-text="You mean the world to me and I am so grateful to have you.">💌 Affection</button>
+            <button type="button" class="chip" data-text="I am so furious about the way they treated me today.">🔥 Frustration</button>
+            <button type="button" class="chip" data-text="I'm terrified about tomorrow and I can't stop shaking.">😨 Nervous</button>
+            <button type="button" class="chip" data-text="Wow, I never saw that coming, this is unbelievable!">✨ Shocked</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-detect" id="detectBtn">
+          <span class="btn-text">Detect emotion</span>
+          <svg class="btn-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span class="btn-loader" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <p class="kbd-hint">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyse</p>
+      </form>
+    </section>
+
+    <!-- ============ VIEW 2: RESULT ============ -->
+    <section class="view" id="viewResult" hidden aria-live="polite" aria-labelledby="emotionName">
+      <div class="result card">
+        <div class="emoji-stage">
+          <span class="pulse pulse--1"></span>
+          <span class="pulse pulse--2"></span>
+          <div class="emoji-disc"><span id="resultEmoji" class="emoji">😊</span></div>
+        </div>
+
+        <p class="we-sense">The model senses</p>
+        <h2 class="emotion-name" id="emotionName">Joy</h2>
+        <p class="emotion-desc" id="emotionDesc"></p>
+
+        <div class="confidence">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" class="stop stop--1" />
+                  <stop offset="100%" class="stop stop--2" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="60" cy="60" r="52" />
+              <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52" pathLength="100" />
+            </svg>
+            <div class="ring-text"><span id="confPct">0</span><small>%</small></div>
+          </div>
+          <div class="conf-copy">
+            <span class="conf-level" id="confLevel">Moderate confidence</span>
+            <p id="confNote"></p>
+          </div>
+        </div>
+
+        <blockquote class="quote">
+          <span class="quote-label">Your text</span>
+          <p id="quoteText"></p>
+        </blockquote>
+
+        <div class="result-actions">
+          <button type="button" class="btn btn-primary" id="againBtn">Analyse another</button>
+          <button type="button" class="btn btn-ghost" id="editBtn">Edit this text</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with FastAPI, Keras and a Bidirectional GRU · Predictions are statistical estimates.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
