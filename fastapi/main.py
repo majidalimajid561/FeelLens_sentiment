@@ -121,19 +121,6 @@ def batch_predict(data: BatchPredictionRequest):
         'total_reviews':len(data.reviews),
         'prediction':result
     }
-
-    
-
-
-
-
-
-
-
-
-
-     
-
     
 app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
 

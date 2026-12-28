@@ -13,4 +13,3 @@ def load_model_dl():
 def load_tokenizer():
    return joblib.load(tokenizer_path)
 
-n
